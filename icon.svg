@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#1b2340"/>
+  <g fill="#8fb0ff" font-family="Georgia, 'Times New Roman', serif" font-weight="700" text-anchor="middle">
+    <text x="19" y="40" font-size="25">1</text>
+    <text x="32" y="40" font-size="25">2</text>
+    <text x="45" y="40" font-size="25">3</text>
+  </g>
+  <circle cx="32" cy="14" r="2.6" fill="#ffd479"/>
+  <g stroke="#8fb0ff" stroke-width="2.4" stroke-linecap="round">
+    <path d="M12 47h14"/>
+    <path d="M38 47h14"/>
+  </g>
+  <path d="M12 53h40" stroke="#4f6bb3" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated acceptance output
+docs/acceptance-report.json
+
+# Local data, cache and exports
+jianpu-data/
+score-studio-data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+node_modules/

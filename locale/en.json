@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Jianpu Studio (dsh-jianpu-studio)",
+    "description": "Converts Universal Score Studio's recognised staff scores into jianpu numbered notation: degrees 1-7, rests 0, accidentals, octave dots, underlines and dotted values, bar lines, key/time/tempo header, SATB and piano split into hand rows, syllable-by-syllable lyric alignment, per-part filtering, zoom, paging, SVG export and browser print to PDF. Every jianpu symbol is computed from score.json; nothing is re-recognised."
+  }
+}

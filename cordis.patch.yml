@@ -1,0 +1,7 @@
+# Jianpu Studio · Host plugin row.
+# The plugin reads recognized scores from ~/.dsh/dsh-score-studio by default
+# and keeps its cache/exports under ~/.dsh/dsh-jianpu-studio. Set
+# config.scoreDataDir / config.dataDir to point somewhere else.
+- insert:
+    - id: jianpu-studio
+      name: dsh-jianpu-studio

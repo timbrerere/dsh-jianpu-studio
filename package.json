@@ -1,0 +1,57 @@
+{
+  "name": "dsh-jianpu-studio",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Jianpu Studio · turn Universal Score Studio's recognised scores into numbered musical notation (jianpu), with part-by-part preview, SVG export and A4 printing.",
+  "keywords": [
+    "dsh-bundle",
+    "dsh-plugin",
+    "music",
+    "jianpu",
+    "numbered-notation",
+    "sheet-music",
+    "svg",
+    "choir"
+  ],
+  "license": "MIT",
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "engine",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/timbrerere/dsh-jianpu-studio.git"
+  },
+  "homepage": "https://github.com/timbrerere/dsh-jianpu-studio#readme",
+  "bugs": {
+    "url": "https://github.com/timbrerere/dsh-jianpu-studio/issues"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}
