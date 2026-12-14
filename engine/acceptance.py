@@ -110,8 +110,8 @@ def main():
             expected_lines = 4
             kind_note = "SATB 四行"
         else:
-            expected_lines = 5
-            kind_note = "3 个有声部的合唱行 + 钢琴上下两行（Soprano 声部 0 音符不显示）"
+            expected_lines = 7
+            kind_note = "SATB 四行 + 额外人声容器 V + 钢琴上下两行"
         check("A5-" + work_id, "声部分行（%s）" % kind_note,
               expected_lines, "%d 行：%s" % (len(line_labels), " / ".join(line_labels)),
               "PASS" if len(line_labels) == expected_lines else "FAIL")

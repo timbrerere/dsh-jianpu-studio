@@ -1,6 +1,6 @@
 {
   "name": "dsh-jianpu-studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Jianpu Studio · turn Universal Score Studio's recognised scores into numbered musical notation (jianpu), with part-by-part preview, SVG export and A4 printing.",
   "keywords": [

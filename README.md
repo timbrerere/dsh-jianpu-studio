@@ -50,6 +50,18 @@ github:timbrerere/dsh-jianpu-studio
 
 > 改了 `engine/` 之后：Python 引擎下次请求即生效；面板里若仍是旧样式，刷新页面或重启一次 DSH（插件的 SVG 内存缓存带引擎指纹，重启后不会再命中旧结果）。
 
+## 3. PDF 导出（A4，矢量）
+
+浏览器打印会落到打印机默认纸张，SVG 比 A4 高一点点还会多出空白页。插件自带直接出 PDF 的引擎：
+
+```powershell
+python engine/pdf.py --score <score.json> --out <out.pdf> [--parts Bass] [--font 22]
+```
+
+每页 SVG 按 A4（595.28 × 841.89 pt）居中放置，矢量、无额外空白页。界面里的「打印 / PDF」仍走浏览器打印。
+
+制谱规范（拍号、休止、行内变化、歌词、自检清单）见 [docs/jianpu-rules.zh.md](docs/jianpu-rules.zh.md)。
+
 ## 引擎
 
 `engine/jianpu_engine.py`：纯标准库，换算 + 布局 + SVG/HTML 渲染；`engine/cli.py` 是 Host 调用的命令入口；`engine/acceptance.py` 是三份样例的验收脚本（`python engine/acceptance.py`）。

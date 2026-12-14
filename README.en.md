@@ -58,6 +58,21 @@ Universal Score Studio first). Both can be changed with `config.dataDir` /
 - Lyrics are shown as recognised; one syllable spanning several notes is written
   under the first note only.
 
+## PDF export (A4, vector)
+
+Browser printing lands on the printer's default paper, and an SVG slightly
+taller than A4 spills a blank page. The engine can write the PDF directly:
+
+```powershell
+python engine/pdf.py --score <score.json> --out <out.pdf> [--parts Bass] [--font 22]
+```
+
+Each page SVG is centred on an exact A4 sheet (595.28 × 841.89 pt), as vector
+content. The panel's **打印 / PDF** button still uses browser printing.
+
+The engraving rules (beats, rests, inline metre/key changes, lyrics, checklist)
+live in [docs/jianpu-rules.zh.md](docs/jianpu-rules.zh.md).
+
 ## Engine
 
 `engine/jianpu_engine.py` is pure standard library: conversion, layout and

@@ -349,6 +349,53 @@ def _make_cell(event, key, measure_start=0.0):
     }
 
 
+
+def _smoothed_measures(measures):
+    """Key label per bar, smoothed so a one-bar blip never prints "1 = X"."""
+    labels = [m.get("keyLabel") for m in measures]
+    out = []
+    for index, label in enumerate(labels):
+        window = labels[max(0, index - 7): index + 8]
+        best = max(window, key=window.count) if window else label
+        item = {k: v for k, v in measures[index].items() if k != "lines"}
+        item["keyLabel"] = best
+        out.append(item)
+    return out
+
+
+
+def validate_model(model):
+    """Check the model against docs/jianpu-rules.zh.md before it is exported.
+
+    Rule 1: every bar holds exactly as many beats as its metre.  A bar that
+    falls short silently reads as a miscount, and a bar that overflows breaks
+    the page, so both are reported instead of printed.
+    """
+    problems = []
+    for measure in model.get("measures") or []:
+        index = measure.get("index")
+        beats = float(measure.get("beats") or 0.0)
+        lines = (model.get("measureLines") or {}).get(index) or {}
+        if not lines:
+            continue
+        widest = 0.0
+        for entry in lines.values():
+            cells = entry.get("cells") or []
+            if any(cell.get("whole") for cell in cells):
+                widest = max(widest, beats)
+                continue
+            for cell in cells:
+                end = float(cell.get("beat") or 0.0) + float(cell.get("span") or 0.0)
+                widest = max(widest, end)
+        if abs(widest - beats) > 0.01:
+            problems.append({
+                "measure": measure.get("number"),
+                "beats": round(widest, 3),
+                "expected": round(beats, 3),
+            })
+    return problems
+
+
 def convert(score, *, part_ids=None, target_beats=16, source_path=None, work_id=None):
     """Convert a score dict into a jianpu model (with per-measure cells)."""
     warnings = []
@@ -555,7 +602,8 @@ def convert(score, *, part_ids=None, target_beats=16, source_path=None, work_id=
             for p in parts
         ],
         "lines": [dict(line) for line in lines],
-        "measures": [
+        "measures": _smoothed_measures(measures),
+        "rawMeasures": [
             {k: v for k, v in m.items() if k != "lines"} for m in measures
         ],
         "layout": {"systems": systems, "perRow": per_row, "targetBeats": target_beats},
@@ -650,6 +698,7 @@ def summarize(model):
 INK = "#15171c"
 INK_SOFT = "#3c404b"
 MUTED = "#767c8a"
+ACCENT = "#9a4b2f"
 FAINT = "#dfe2e8"
 RULE = "#9aa1ad"
 ACCENT = "#9c322c"
@@ -836,7 +885,7 @@ def _line_profiles(model, font, measure_indexes=None):
 # ------------------------------------------------------------------ packing
 
 
-def pack_systems(model, font=22.0, width=1160, margin=64, label_w=None):
+def pack_systems(model, font=22.0, width=1160, margin=70, label_w=None):
     """Group measures into systems by real width, never cramming a system."""
     font = float(font)
     if label_w is None:
@@ -878,8 +927,29 @@ def pack_systems(model, font=22.0, width=1160, margin=64, label_w=None):
     return chunks
 
 
+
+def _change_mark(model, measure_index):
+    """Text that must be printed before this bar: metre and/or key change."""
+    if measure_index <= 0:
+        return ""
+    measure = model["measures"][measure_index]
+    previous = model["measures"][measure_index - 1]
+    parts = []
+    if tuple(measure.get("timeSignature") or ()) != tuple(previous.get("timeSignature") or ()):
+        signature = measure.get("timeSignature") or ()
+        if len(signature) == 2:
+            parts.append("%d/%d" % (signature[0], signature[1]))
+    if measure.get("keyLabel") and measure.get("keyLabel") != previous.get("keyLabel"):
+        parts.append(measure["keyLabel"])
+    return "  ".join(parts)
+
+
+def _mark_width(text, font):
+    return 0.0 if not text else font * (0.62 * len(text) + 1.5)
+
 def _system_widths(model, chunk, font, avail):
-    mins = [_measure_min_width(model, mi, font) for mi in chunk]
+    marks = [_mark_width(_change_mark(model, mi), font) for mi in chunk]
+    mins = [_measure_min_width(model, mi, font) + marks[i] for i, mi in enumerate(chunk)]
     total = sum(mins) or 1.0
     if total > avail:
         factor = avail / total
@@ -919,13 +989,13 @@ def _header_height(font, first_page):
     return font * (3.95 if first_page else 1.35)
 
 
-def paginate_systems(model, font=22.0, page_height=1642, width=1160, margin=64):
+def paginate_systems(model, font=22.0, page_height=1642, width=1160, margin=70):
     font = float(font)
     label_w = _label_width(model, font)
     packed = pack_systems(model, font, width, margin, label_w)
     layouts = [_system_layout(model, chunk, font, label_w) for chunk in packed]
     footer = font * 1.15
-    gap_between = font * 0.80
+    gap_between = font * 1.30
     pages = []
     used = 0.0
     for index, layout in enumerate(layouts):
@@ -953,7 +1023,7 @@ def paginate_systems(model, font=22.0, page_height=1642, width=1160, margin=64):
     }
 
 
-def pagination(model, font=22.0, page_height=1642, width=1160, margin=64):
+def pagination(model, font=22.0, page_height=1642, width=1160, margin=70):
     """Kept for older callers."""
     info = paginate_systems(model, font, page_height, width, margin)
     return {
@@ -1089,7 +1159,7 @@ def _draw_cell_digits(svg, cell, center, baseline, size, ink, glyphs=None):
             }))
 
 
-def _draw_measure(svg, model, line, profile, measure_index, mx, mw, baseline, font, info):
+def _draw_measure(svg, model, line, profile, measure_index, mx, mw, baseline, font, info, lyric_cursor=None):
     measure = model["measures"][measure_index]
     beats = max(0.5, float(measure["beats"]))
     pad = font * 0.60
@@ -1107,12 +1177,10 @@ def _draw_measure(svg, model, line, profile, measure_index, mx, mw, baseline, fo
             raw = left + _cell_rank(cell) * unit
             centers.append(min(max(raw, mx + pad * 0.75), mx + mw - pad * 0.75))
 
-    # shrink this measure a little if the grid is tighter than one digit
+    # never shrink the digits: one font size for the whole score.  A dense bar
+    # already gets a wider column from _measure_min_width, so the digits keep
+    # their size and the system stays readable.
     size = font
-    gaps = [centers[index + 1] - centers[index] for index in range(len(centers) - 1)
-            if centers[index + 1] - centers[index] > 0.5]
-    if gaps:
-        size *= max(0.58, min(1.0, min(gaps) / (font * 0.74)))
 
     lyric_baseline = baseline + profile["lyricOffset"]
     underline_base = baseline + profile["underTop"]
@@ -1145,21 +1213,33 @@ def _draw_measure(svg, model, line, profile, measure_index, mx, mw, baseline, fo
             in_force[key] = current
             glyphs[id(tone)] = _accidental_glyph(current) or "♮"
 
+    last_lyric_right = lyric_cursor[0] if lyric_cursor is not None else -1e9
     for cell, center in zip(cells, centers):
         if cell.get("whole"):
-            svg.append(_text(center, baseline, "0", size * 0.92, "#5c6270",
-                             anchor="middle", weight="500"))
+            # an empty bar prints one rest per beat, at the same size as the notes
+            count = max(1, int(round(beats)))
+            for beat_index in range(count):
+                svg.append(_text(left + (beat_index + 0.5) * unit, baseline, "0", size,
+                                 INK, anchor="middle", weight="500"))
             continue
         _draw_cell_digits(svg, cell, center, baseline, size, INK, glyphs)
         lyric = cell.get("lyric") or ""
         if lyric:
             lyric_size = font * 0.74
             text_width = _est_text_width(lyric, lyric_size)
-            limit = max(unit * max(1.0, float(cell.get("span") or 1.0)) * 0.94, font * 1.3)
+            limit = max(unit * max(1.0, float(cell.get("span") or 1.0)) * 0.88, font * 0.55)
             if text_width > limit > 0:
-                lyric_size *= max(0.60, limit / text_width)
-            svg.append(_text(center, lyric_baseline, lyric, lyric_size, INK_SOFT,
+                lyric_size *= max(0.34, limit / text_width)
+                text_width = _est_text_width(lyric, lyric_size)
+            # never let two syllables overlap: nudge the later one right
+            lyric_x = center
+            if lyric_x - text_width / 2.0 < last_lyric_right + 2.0:
+                lyric_x = last_lyric_right + 2.0 + text_width / 2.0
+            last_lyric_right = lyric_x + text_width / 2.0
+            svg.append(_text(lyric_x, lyric_baseline, lyric, lyric_size, INK_SOFT,
                              anchor="middle"))
+    if lyric_cursor is not None:
+        lyric_cursor[0] = last_lyric_right
 
     # 减时线: joined inside each beat group, so 5 6 beams as one line
     groups = {}
@@ -1219,8 +1299,15 @@ def _draw_system(svg, model, chunk, layout, info, x0, y0, font, is_last_system):
         positions.append((x, widths[index], measure_index))
         x += widths[index]
 
+    offsets = {}
     for start, width, measure_index in positions:
-        svg.append(_line(start, bar_top, start, bar_bottom, INK, 1.15))
+        mark = _change_mark(model, measure_index)
+        shift = _mark_width(mark, font)
+        offsets[measure_index] = shift
+        svg.append(_line(start + shift, bar_top, start + shift, bar_bottom, INK, 1.15))
+        if mark:
+            svg.append(_text(start + shift / 2.0, bar_top + (bar_bottom - bar_top) * 0.46,
+                             mark, font * 0.72, ACCENT, anchor="middle", weight="700"))
     end_x = x
     if is_last_system:
         svg.append(_line(end_x - font * 0.16, bar_top, end_x - font * 0.16, bar_bottom, INK, 0.9))
@@ -1261,13 +1348,16 @@ def _draw_system(svg, model, chunk, layout, info, x0, y0, font, is_last_system):
     for line_index, line in enumerate(lines):
         profile = profiles[line_index]
         baseline = y0 + baselines[line_index]
+        lyric_cursor = [-1e9]
         for start_x, width, measure_index in positions:
-            _draw_measure(svg, model, line, profile, measure_index, start_x, width,
-                          baseline, font, info)
+            shift = offsets.get(measure_index, 0.0)
+            _draw_measure(svg, model, line, profile, measure_index,
+                          start_x + shift, width - shift,
+                          baseline, font, info, lyric_cursor)
 
 
 def render_svg(model, *, font=22, page=None, page_size=None, page_height=1642,
-               width=1160, margin=64, header=True, show_lyrics=True):
+               width=1160, margin=70, header=True, show_lyrics=True):
     """Render the model to SVG. page=None -> one tall page with every system."""
     font = float(max(12, min(44, font)))
     info = paginate_systems(model, font, page_height, width, margin)
@@ -1279,7 +1369,7 @@ def render_svg(model, *, font=22, page=None, page_size=None, page_height=1642,
     first_header = _header_height(font, True)
     running_header = _header_height(font, False)
     footer_h = font * 1.15
-    gap_between = font * 0.80
+    gap_between = font * 1.30
 
     if page is None:
         page_systems = list(range(len(packed)))
@@ -1347,14 +1437,18 @@ def render_html(model, *, font=22, page_size=None, page_height=1642, width=1160)
                 background: #2a3142; color: #fff; cursor: pointer; font-family: inherit; }
   .bar button:hover { border-color: #8fa4ff; }
   .sheet { max-width: 210mm; margin: 14px auto; }
-  .page { background: #fff; box-shadow: 0 2px 18px rgba(0,0,0,.14); }
-  .page svg { width: 100%%; height: auto; display: block; }
+  /* one .page == exactly one A4 sheet: the SVG is sized by height so it can never
+     overflow into a blank extra page when printed */
+  .page { background: #fff; box-shadow: 0 2px 18px rgba(0,0,0,.14);
+          width: 210mm; height: 296mm; overflow: hidden; display: flex;
+          align-items: flex-start; justify-content: center; }
+  .page svg { height: 296mm; width: auto; max-width: 210mm; display: block; }
   @media print {
     html, body { background: #fff; }
     .bar { display: none; }
     .sheet { margin: 0; max-width: none; }
-    .page { box-shadow: none; page-break-after: always; }
-    .page:last-child { page-break-after: auto; }
+    .page { box-shadow: none; page-break-after: always; break-after: page; }
+    .page:last-child { page-break-after: auto; break-after: auto; }
   }
 </style>
 </head>

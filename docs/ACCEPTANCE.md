@@ -1,6 +1,6 @@
 # 简谱工作室 · 验收报告
 
-生成时间：2026-12-13T15:49:28 · 结果：**PASS**（32 项硬检查，0 项失败）
+生成时间：2026-12-14T16:24:39 · 结果：**PASS**（32 项硬检查，0 项失败）
 
 ## 方法与数据
 
@@ -16,9 +16,9 @@ python plugins/dsh-jianpu-studio/engine/acceptance.py
 
 | 作品 | 小节 | 声部行 | 音符 | 歌词 | 调/拍 | 量化 | 超拍小节 | 页数 | SVG | HTML |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 测试 A | 130 | 6 | 1173 | 912 | 1 = Eb / 2/4 | 196 | 0 | 4 | 685 KB | 688 KB |
-| 测试 B | 72 | 4 | 967 | 661 | 1 = C / 12/8 | 581 | 4 | 6 | 639 KB | 644 KB |
-| 测试 C | 453 | 5 | 4541 | 0 | 1 = C / 4/4 | 689 | 253 | 17 | 1778 KB | 1783 KB |
+| 测试 A | 130 | 6 | 1172 | 912 | 1 = Eb / 2/4 | 205 | 0 | 5 | 790 KB | 794 KB |
+| 测试 B | 72 | 4 | 967 | 661 | 1 = C / 12/8 | 581 | 4 | 6 | 702 KB | 707 KB |
+| 测试 C | 453 | 7 | 5638 | 0 | 1 = F# / 4/4 | 990 | 87 | 22 | 3692 KB | 3687 KB |
 
 - **测试 A**：声部行 S 女高音 / A 女低音 / T 男高音 / B 男低音 / 琴·右 / 琴·左；来源置信度 70%；6 条提示。
   - 识谱标注的调名「C major」与调号（3 个降号）不一致；简谱按调号写成 1 = Eb，请对照原谱确认。
@@ -28,10 +28,10 @@ python plugins/dsh-jianpu-studio/engine/acceptance.py
   - 整份识谱置信度 70%，简谱是按识别结果换算的，可能有错音、错节奏。
   - 识谱报告了 1 个空小节（没有任何音符），简谱里按整小节休止显示。
   - 4 个小节的音符总时值超过拍号拍数（识谱把两小节并进了一小节，或声部叠在一起），这些小节在小节号旁标了「!」。
-- **测试 C**：声部行 A 女低音 / T 男高音 / B 男低音 / 琴·右 / 琴·左；来源置信度 70%；7 条提示。
+- **测试 C**：声部行 S 女高音 / A 女低音 / T 男高音 / B 男低音 / V 人声 / 琴·右 / 琴·左；来源置信度 70%；7 条提示。
+  - 识谱标注的调名「C major」与调号（6 个升号）不一致；简谱按调号写成 1 = F#，请对照原谱确认。
   - 整份识谱置信度 70%，简谱是按识别结果换算的，可能有错音、错节奏。
-  - 识谱报告了 20 个空小节（没有任何音符），简谱里按整小节休止显示。
-  - 钢琴声部拆成上下两行：按音高推断（低于 C4 = 左手；本谱未识别出低音谱号）。
+  - 识谱报告了 15 个空小节（没有任何音符），简谱里按整小节休止显示。
 
 ## 硬检查
 
@@ -39,15 +39,15 @@ python plugins/dsh-jianpu-studio/engine/acceptance.py
 |---|---|---|---|---|
 | A1-wmxkk8hgq2b88 | 简谱小节数 = score.json 小节数（测试 A） | 130 | 130 | PASS |
 | A2-wmxkk8hgq2b88 | 每小节拍数 = 拍号（2/4，130 小节） | 全部一致 | 不一致小节 0 | PASS |
-| A3-wmxkk8hgq2b88 | 音符数 = 所有和弦音的个数（测试 A） | 1173 | 1173 | PASS |
+| A3-wmxkk8hgq2b88 | 音符数 = 所有和弦音的个数（测试 A） | 1172 | 1172 | PASS |
 | A4-wmxkk8hgq2b88 | 歌词数 = 带歌词的音符事件数（测试 A） | 912 | 912 | PASS |
 | A5-wmxkk8hgq2b88 | 声部分行（SATB 四行 + 钢琴上下两行） | 6 | 6 行：S 女高音 / A 女低音 / T 男高音 / B 男低音 / 琴·右 / 琴·左 | PASS |
 | A7-wmxkk8hgq2b88 | 调号 3 个降号 → 1 = Eb，并提示识谱调名 C major 冲突 | 1 = Eb 且含冲突提示 | 1 = Eb / True | PASS |
 | A8-wmxkk8hgq2b88 | 音级只能是 1–7，八度点范围 -4…+4（测试 A） | 1..7 / -4..4 | 音级 [1, 2, 3, 4, 5, 6, 7] / 八度 [-2, -1, 0, 1] | PASS |
-| A9-wmxkk8hgq2b88 | 第 1 页 SVG 非空、XML 可解析、含标题/调号/拍号 | non-empty + XML ok + header | bytes=143279, xml=True, header=True | PASS |
-| A10-wmxkk8hgq2b88 | 整份 SVG 可解析且非空（测试 A_简谱.svg） | XML ok & bytes > 5000 | bytes=701465, xml=True  | PASS |
-| A11-wmxkk8hgq2b88 | 打印用 HTML（测试 A_简谱.html）含 4 个 A4 页块 | 4 | 4 | PASS |
-| A13-wmxkk8hgq2b88 | 只选 Soprano 时重排为 1 行、音符变少、SVG 仍可生成 | 1 行且更少音符 | 1 行 / 236 音符 / svg=143587 | PASS |
+| A9-wmxkk8hgq2b88 | 第 1 页 SVG 非空、XML 可解析、含标题/调号/拍号 | non-empty + XML ok + header | bytes=165550, xml=True, header=True | PASS |
+| A10-wmxkk8hgq2b88 | 整份 SVG 可解析且非空（测试 A_简谱.svg） | XML ok & bytes > 5000 | bytes=809029, xml=True  | PASS |
+| A11-wmxkk8hgq2b88 | 打印用 HTML（测试 A_简谱.html）含 5 个 A4 页块 | 5 | 5 | PASS |
+| A13-wmxkk8hgq2b88 | 只选 Soprano 时重排为 1 行、音符变少、SVG 仍可生成 | 1 行且更少音符 | 1 行 / 236 音符 / svg=158938 | PASS |
 | A14-wmxkk8hgq2b88 | 识谱拍数异常小节的统计（不修数据，只是如实标注） | 统计信息 | 超拍/不足拍小节 0 个（简谱标 ! 或按实际时值排布） | INFO |
 | A1-wmxkk8kyh186a | 简谱小节数 = score.json 小节数（测试 B） | 72 | 72 | PASS |
 | A2-wmxkk8kyh186a | 每小节拍数 = 拍号（12/8，72 小节） | 全部一致 | 不一致小节 0 | PASS |
@@ -55,23 +55,23 @@ python plugins/dsh-jianpu-studio/engine/acceptance.py
 | A4-wmxkk8kyh186a | 歌词数 = 带歌词的音符事件数（测试 B） | 661 | 661 | PASS |
 | A5-wmxkk8kyh186a | 声部分行（SATB 四行） | 4 | 4 行：S 女高音 / A 女低音 / T 男高音 / B 男低音 | PASS |
 | A8-wmxkk8kyh186a | 音级只能是 1–7，八度点范围 -4…+4（测试 B） | 1..7 / -4..4 | 音级 [1, 2, 3, 4, 5, 6, 7] / 八度 [-4, -3, -2, -1, 0, 1] | PASS |
-| A9-wmxkk8kyh186a | 第 1 页 SVG 非空、XML 可解析、含标题/调号/拍号 | non-empty + XML ok + header | bytes=107166, xml=True, header=True | PASS |
-| A10-wmxkk8kyh186a | 整份 SVG 可解析且非空（测试 B_简谱.svg） | XML ok & bytes > 5000 | bytes=654608, xml=True  | PASS |
+| A9-wmxkk8kyh186a | 第 1 页 SVG 非空、XML 可解析、含标题/调号/拍号 | non-empty + XML ok + header | bytes=135113, xml=True, header=True | PASS |
+| A10-wmxkk8kyh186a | 整份 SVG 可解析且非空（测试 B_简谱.svg） | XML ok & bytes > 5000 | bytes=718521, xml=True  | PASS |
 | A11-wmxkk8kyh186a | 打印用 HTML（测试 B_简谱.html）含 6 个 A4 页块 | 6 | 6 | PASS |
 | A12-wmxkk8kyh186a | 含第 16/17 小节的 SVG 页里出现 gu/ke/ve/la/qi 文本 | 两个小节都落在已渲染页里，且每个词至少 1 次 | pages={16: 1, 17: 1} {'gu': 8, 'ke': 4, 've': 4, 'la': 12, 'qi': 8} | PASS |
-| A13-wmxkk8kyh186a | 只选 Soprano 时重排为 1 行、音符变少、SVG 仍可生成 | 1 行且更少音符 | 1 行 / 317 音符 / svg=143930 | PASS |
+| A13-wmxkk8kyh186a | 只选 Soprano 时重排为 1 行、音符变少、SVG 仍可生成 | 1 行且更少音符 | 1 行 / 317 音符 / svg=138152 | PASS |
 | A14-wmxkk8kyh186a | 识谱拍数异常小节的统计（不修数据，只是如实标注） | 统计信息 | 超拍/不足拍小节 4 个（简谱标 ! 或按实际时值排布） | INFO |
 | A1-wmxkk8lc550f4 | 简谱小节数 = score.json 小节数（测试 C） | 453 | 453 | PASS |
 | A2-wmxkk8lc550f4 | 每小节拍数 = 拍号（4/4，453 小节） | 全部一致 | 不一致小节 0 | PASS |
-| A3-wmxkk8lc550f4 | 音符数 = 所有和弦音的个数（测试 C） | 4541 | 4541 | PASS |
+| A3-wmxkk8lc550f4 | 音符数 = 所有和弦音的个数（测试 C） | 5638 | 5638 | PASS |
 | A4-wmxkk8lc550f4 | 歌词数 = 带歌词的音符事件数（测试 C） | 0 | 0 | PASS |
-| A5-wmxkk8lc550f4 | 声部分行（3 个有声部的合唱行 + 钢琴上下两行（Soprano 声部 0 音符不显示）） | 5 | 5 行：A 女低音 / T 男高音 / B 男低音 / 琴·右 / 琴·左 | PASS |
-| A8-wmxkk8lc550f4 | 音级只能是 1–7，八度点范围 -4…+4（测试 C） | 1..7 / -4..4 | 音级 [1, 2, 3, 4, 5, 6, 7] / 八度 [-2, -1, 0, 1, 2, 3] | PASS |
-| A9-wmxkk8lc550f4 | 第 1 页 SVG 非空、XML 可解析、含标题/调号/拍号 | non-empty + XML ok + header | bytes=112298, xml=True, header=True | PASS |
-| A10-wmxkk8lc550f4 | 整份 SVG 可解析且非空（测试 C_简谱.svg） | XML ok & bytes > 5000 | bytes=1820928, xml=True  | PASS |
-| A11-wmxkk8lc550f4 | 打印用 HTML（测试 C_简谱.html）含 17 个 A4 页块 | 17 | 17 | PASS |
-| A13-wmxkk8lc550f4 | 只选 Alto 时重排为 1 行、音符变少、SVG 仍可生成 | 1 行且更少音符 | 1 行 / 66 音符 / svg=107623 | PASS |
-| A14-wmxkk8lc550f4 | 识谱拍数异常小节的统计（不修数据，只是如实标注） | 统计信息 | 超拍/不足拍小节 249 个（简谱标 ! 或按实际时值排布） | INFO |
+| A5-wmxkk8lc550f4 | 声部分行（SATB 四行 + 额外人声容器 V + 钢琴上下两行） | 7 | 7 行：S 女高音 / A 女低音 / T 男高音 / B 男低音 / V 人声 / 琴·右 / 琴·左 | PASS |
+| A8-wmxkk8lc550f4 | 音级只能是 1–7，八度点范围 -4…+4（测试 C） | 1..7 / -4..4 | 音级 [1, 2, 3, 4, 5, 6, 7] / 八度 [-4, -3, -2, -1, 0, 1, 2] | PASS |
+| A9-wmxkk8lc550f4 | 第 1 页 SVG 非空、XML 可解析、含标题/调号/拍号 | non-empty + XML ok + header | bytes=170790, xml=True, header=True | PASS |
+| A10-wmxkk8lc550f4 | 整份 SVG 可解析且非空（测试 C_简谱.svg） | XML ok & bytes > 5000 | bytes=3780186, xml=True  | PASS |
+| A11-wmxkk8lc550f4 | 打印用 HTML（测试 C_简谱.html）含 22 个 A4 页块 | 22 | 22 | PASS |
+| A13-wmxkk8lc550f4 | 只选 Soprano 时重排为 1 行、音符变少、SVG 仍可生成 | 1 行且更少音符 | 1 行 / 919 音符 / svg=185896 | PASS |
+| A14-wmxkk8lc550f4 | 识谱拍数异常小节的统计（不修数据，只是如实标注） | 统计信息 | 超拍/不足拍小节 81 个（简谱标 ! 或按实际时值排布） | INFO |
 
 ## 已完成
 
